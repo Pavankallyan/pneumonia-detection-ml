@@ -53,11 +53,11 @@ flowchart LR
 
 ## Project structure
 ```
-├── app/            # Streamlit web app (app.py)
+├── app/            # Streamlit web app (app.py) + prediction helpers (prediction.py)
 ├── models/         # config.json, results.json, trained weights
 ├── notebooks/      # eda, preprocessing, baseline_cnn, transfer_learning, evaluation, classical_ml
 ├── src/            # result-reporting helpers (metrics.py)
-├── tests/          # pytest unit tests for src/ and models/ artifacts
+├── tests/          # pytest unit tests for src/, app/, and models/ artifacts
 ├── examples/       # runnable results-report demo
 ├── Makefile        # setup / test / report / app / clean shortcuts
 ├── .github/        # CI workflow (py_compile + pytest)
@@ -90,8 +90,11 @@ pip install pytest
 python -m pytest tests/ -q
 ```
 
-The suite (26 tests) covers `src/metrics.py` (loading results/config,
-best-model selection, accuracy gaps, markdown tables — 11 tests) and the
+The suite (39 tests) covers `src/metrics.py` (loading results/config,
+best-model selection, accuracy gaps, markdown tables — 11 tests),
+`app/prediction.py` (class labels checked against `models/config.json`,
+predicted index incl. ties, probability validation, percentage
+formatting, prediction summaries — 13 tests), and the
 committed artifacts in `models/` (config shape and class mapping, dataset
 sizes, results ranges, best-model checks, CV/best-params values — 15 tests),
 so the numbers quoted in this README are checked on every run. GitHub
@@ -126,7 +129,8 @@ repo. Train the model by running the notebooks in order, or place your own
 checkpoint at that path; the app loads it in `load_model()` in `app/app.py`.
 
 **Do the tests need the full torch stack?**
-No. The test suite only exercises `src/metrics.py` and the JSON artifacts,
+No. The test suite only exercises `src/metrics.py`, `app/prediction.py`
+(standard library only), and the JSON artifacts,
 so CI installs pytest alone. The notebooks and the Streamlit app need the
 full `requirements.txt` (torch, torchvision, grad-cam, streamlit).
 
