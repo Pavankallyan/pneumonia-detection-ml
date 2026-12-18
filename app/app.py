@@ -7,6 +7,8 @@ from pytorch_grad_cam.utils.image import show_cam_on_image
 from PIL import Image
 import numpy as np
 
+from prediction import summarize_prediction
+
 # Page config
 st.set_page_config(
     page_title="Pneumonia Detector",
@@ -83,12 +85,12 @@ if uploaded_file is not None:
         input_tensor  = preprocess(img_pil).to(device)
 
         with torch.no_grad():
-            output     = model(input_tensor)
-            probs      = torch.softmax(output, dim=1)[0]
-            pred       = output.argmax(1).item()
-            confidence = probs[pred].item() * 100
+            output  = model(input_tensor)
+            probs   = torch.softmax(output, dim=1)[0]
+            summary = summarize_prediction([p.item() for p in probs])
 
-        pred_label = "PNEUMONIA" if pred == 1 else "NORMAL"
+        pred_label = summary["label"]
+        confidence = summary["confidence_percent"]
         gradcam_img = generate_gradcam(model, input_tensor, img_pil, device)
 
     with col2:
@@ -105,9 +107,9 @@ if uploaded_file is not None:
 
     col3, col4 = st.columns(2)
     with col3:
-        st.metric("NORMAL probability",    f"{probs[0].item()*100:.1f}%")
+        st.metric("NORMAL probability",    summary["normal_percent"])
     with col4:
-        st.metric("PNEUMONIA probability", f"{probs[1].item()*100:.1f}%")
+        st.metric("PNEUMONIA probability", summary["pneumonia_percent"])
 
     st.divider()
     st.caption("Built with PyTorch + ResNet50 + Grad-CAM | Master's ML Project")

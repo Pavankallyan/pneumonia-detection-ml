@@ -20,6 +20,6 @@ jobs:
       - name: Install pytest
         run: pip install pytest
       - name: Byte-compile sources and tests
-        run: python -m py_compile src/*.py tests/*.py
+        run: python -m py_compile src/*.py app/*.py tests/*.py
       - name: Run tests
         run: python -m pytest tests/ -q
